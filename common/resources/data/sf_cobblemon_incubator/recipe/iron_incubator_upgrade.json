@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BUB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "U": {
+      "item": "sf_cobblemon_incubator:incubator"
+    }
+  },
+  "result": {
+    "id": "sf_cobblemon_incubator:iron_incubator",
+    "count": 1
+  }
+}

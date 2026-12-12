@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "DUD",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "U": {
+      "item": "sf_cobblemon_incubator:iron_incubator"
+    }
+  },
+  "result": {
+    "id": "sf_cobblemon_incubator:diamond_incubator",
+    "count": 1
+  }
+}

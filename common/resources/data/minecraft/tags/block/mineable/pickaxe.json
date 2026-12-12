@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sf_cobblemon_incubator:incubator",
+    "sf_cobblemon_incubator:iron_incubator",
+    "sf_cobblemon_incubator:diamond_incubator",
+    "sf_cobblemon_incubator:netherite_incubator"
+  ]
+}
