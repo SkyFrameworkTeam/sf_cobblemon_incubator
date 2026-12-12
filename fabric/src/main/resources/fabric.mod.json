@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sf_cobblemon_incubator",
+  "version": "${version}",
+  "name": "Cobblemon Incubator",
+  "description": "Incubadora para los huevos de Cobbreeding: los incuba sin llevarlos encima y te deja aceptar o descartar cada Pokémon antes de que nazca.",
+  "authors": [
+    "SkyFramework"
+  ],
+  "license": "GPL-3.0-only",
+  "icon": "assets/sf_cobblemon_incubator/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.skyframework.incubator.IncubatorFabric"
+    ],
+    "client": [
+      "com.skyframework.incubator.client.IncubatorFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "cobblemon": ">=1.7.0",
+    "cobbreeding": ">=2.2.0"
+  }
+}
