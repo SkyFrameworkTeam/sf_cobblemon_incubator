@@ -1,0 +1,128 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+// Version automatica: CADA build real (jar/remapJar/build) sube mod_version en gradle.properties
+// ANTES de compilar, asi el jar y los metadatos (fabric.mod.json / neoforge.mods.toml) llevan
+// siempre un numero nuevo. Mismas reglas que sf_islandcore: patch 0-9, luego minor+1 (x.y.9 ->
+// x.(y+1).0), minor 0-9 luego major+1. compileJava/runServer/runClient no la tocan.
+gradle.taskGraph.whenReady { graph ->
+    def realBuildTaskNames = ['jar', 'remapJar', 'build'] as Set
+    if (!graph.allTasks.any { it.name in realBuildTaskNames }) {
+        return
+    }
+    def propsFile = file('gradle.properties')
+    def lines = propsFile.readLines()
+    def oldVersion = lines.findResult { it.startsWith('mod_version=') ? it.substring('mod_version='.length()) : null }
+    def matcher = oldVersion =~ /^(\d+)\.(\d+)\.(\d+)$/
+    if (!matcher.matches()) {
+        throw new GradleException("mod_version '${oldVersion}' no tiene forma x.y.z")
+    }
+    int major = matcher.group(1) as int
+    int minor = matcher.group(2) as int
+    int patch = (matcher.group(3) as int) + 1
+    if (patch > 9) { patch = 0; minor += 1 }
+    if (minor > 9) { minor = 0; major += 1 }
+    def newVersion = "${major}.${minor}.${patch}"
+    propsFile.text = lines.collect { it.startsWith('mod_version=') ? "mod_version=${newVersion}" : it }.join('\n') + '\n'
+    logger.lifecycle("mod_version (auto): ${oldVersion} -> ${newVersion}")
+    project.version = newVersion
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    // sf_<id>-neoforge-1.21.1-<version>.jar
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Codigo y recursos comunes a Fabric y NeoForge (mismos nombres Mojang en ambos): ../common
+sourceSets {
+    main {
+        java { srcDir '../common/java' }
+        resources { srcDir '../common/resources' }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// localRuntime: solo para ./gradlew runServer / runClient, nunca va en el jar.
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Jars de sf_mods/_libs/neoforge (no se redistribuyen). En el servidor ya estan instalados.
+    compileOnly files('../../_libs/neoforge/Cobblemon-neoforge-1.7.3+1.21.1.jar')
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_stdlib_version}"
+
+    localRuntime files('../../_libs/neoforge/Cobblemon-neoforge-1.7.3+1.21.1.jar')
+    localRuntime files('../../_libs/neoforge/kotlinforforge-5.12.0-all.jar')
+    localRuntime files('../../_libs/neoforge/Cobbreeding-neoforge-2.2.2.jar')
+    localRuntime files('../../_libs/neoforge/architectury-13.0.8-neoforge.jar')
+    localRuntime files('../../_libs/neoforge/cloth-config-15.0.140-neoforge.jar')
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_authors            : mod_authors,
+    ]
+    inputs.properties replaceProperties
+    // Perezoso: la version ya incrementada por el bloque de arriba.
+    inputs.property 'mod_version', { project.version.toString() }
+    expand replaceProperties + [mod_version: "${-> project.version}"]
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Autoprueba SOLO de desarrollo: ./gradlew runServer -Pselftest=true (NUNCA publicar un jar compilado asi).
+if (project.hasProperty('selftest')) {
+    sourceSets.main.java.srcDirs += [file('../selftest/java'), file('../selftest/neoforge')]
+    neoForge.runs.server.systemProperty 'sfincubator.selftest', 'true'
+}

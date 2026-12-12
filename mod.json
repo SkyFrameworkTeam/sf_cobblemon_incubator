@@ -1,0 +1,18 @@
+{
+  "mod_id": "sf_cobblemon_incubator",
+  "name": "Cobblemon Incubator",
+  "package": "com.skyframework.incubator",
+  "main_class": "IncubatorFabric",
+  "client_class": "IncubatorFabricClient",
+  "description": "Incubadora para los huevos de Cobbreeding: los incuba sin llevarlos encima y te deja aceptar o descartar cada Pokémon antes de que nazca.",
+  "mixins": false,
+  "fabric": {
+    "libs": ["Cobblemon-fabric-1.7.3+1.21.1.jar"],
+    "depends": {"cobblemon": ">=1.7.0", "cobbreeding": ">=2.2.0"}
+  },
+  "neoforge": {
+    "libs": ["Cobblemon-neoforge-1.7.3+1.21.1.jar"],
+    "runtime": ["kotlinforforge-5.12.0-all.jar", "Cobbreeding-neoforge-2.2.2.jar", "architectury-13.0.8-neoforge.jar", "cloth-config-15.0.140-neoforge.jar"],
+    "depends": [["cobblemon", "[1.7.0,)", "required"], ["cobbreeding", "[2.2.0,)", "required"]]
+  }
+}

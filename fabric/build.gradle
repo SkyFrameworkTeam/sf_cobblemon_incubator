@@ -1,0 +1,80 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+// Version automatica: CADA build real (jar/remapJar/build) sube mod_version en gradle.properties
+// ANTES de compilar, asi el jar y los metadatos (fabric.mod.json / neoforge.mods.toml) llevan
+// siempre un numero nuevo. Mismas reglas que sf_islandcore: patch 0-9, luego minor+1 (x.y.9 ->
+// x.(y+1).0), minor 0-9 luego major+1. compileJava/runServer/runClient no la tocan.
+gradle.taskGraph.whenReady { graph ->
+    def realBuildTaskNames = ['jar', 'remapJar', 'build'] as Set
+    if (!graph.allTasks.any { it.name in realBuildTaskNames }) {
+        return
+    }
+    def propsFile = file('gradle.properties')
+    def lines = propsFile.readLines()
+    def oldVersion = lines.findResult { it.startsWith('mod_version=') ? it.substring('mod_version='.length()) : null }
+    def matcher = oldVersion =~ /^(\d+)\.(\d+)\.(\d+)$/
+    if (!matcher.matches()) {
+        throw new GradleException("mod_version '${oldVersion}' no tiene forma x.y.z")
+    }
+    int major = matcher.group(1) as int
+    int minor = matcher.group(2) as int
+    int patch = (matcher.group(3) as int) + 1
+    if (patch > 9) { patch = 0; minor += 1 }
+    if (minor > 9) { minor = 0; major += 1 }
+    def newVersion = "${major}.${minor}.${patch}"
+    propsFile.text = lines.collect { it.startsWith('mod_version=') ? "mod_version=${newVersion}" : it }.join('\n') + '\n'
+    logger.lifecycle("mod_version (auto): ${oldVersion} -> ${newVersion}")
+    project.version = newVersion
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    // sf_<id>-fabric-1.21.1-<version>.jar
+    archivesName = "${project.mod_id}-fabric-${project.minecraft_version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Codigo y recursos comunes a Fabric y NeoForge (mismos nombres Mojang en ambos): ../common
+sourceSets {
+    main {
+        java { srcDir '../common/java' }
+        resources { srcDir '../common/resources' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // Mappings de Mojang: los mismos nombres que usan Cobblemon, Sophisticated y Carry On en su codigo.
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Jars exactos del modpack (sf_mods/_libs/fabric). Solo compilacion: en el servidor ya estan.
+    modCompileOnly files('../../_libs/fabric/Cobblemon-fabric-1.7.3+1.21.1.jar')
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_stdlib_version}"
+}
+
+processResources {
+    // Lectura perezosa de project.version: asi llega la version ya incrementada.
+    inputs.property "version", { project.version.toString() }
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version.toString()
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
