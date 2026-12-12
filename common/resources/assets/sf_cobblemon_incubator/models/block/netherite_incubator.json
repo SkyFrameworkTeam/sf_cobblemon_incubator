@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "sf_cobblemon_incubator:block/netherite_incubator_front",
+    "side": "sf_cobblemon_incubator:block/netherite_incubator_side",
+    "top": "sf_cobblemon_incubator:block/netherite_incubator_top"
+  }
+}

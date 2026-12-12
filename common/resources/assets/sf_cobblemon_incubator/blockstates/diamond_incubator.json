@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sf_cobblemon_incubator:block/diamond_incubator"
+    },
+    "facing=east": {
+      "model": "sf_cobblemon_incubator:block/diamond_incubator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sf_cobblemon_incubator:block/diamond_incubator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sf_cobblemon_incubator:block/diamond_incubator",
+      "y": 270
+    }
+  }
+}
