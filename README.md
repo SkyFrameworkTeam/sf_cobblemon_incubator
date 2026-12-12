@@ -12,7 +12,9 @@ Incubadora para los huevos de Cobbreeding: los incuba sin llevarlos encima y te 
 
 1. Install the loader (and Fabric API on Fabric) for your Minecraft version.
 2. Put the mod jar in the `mods` folder of the client and/or server.
-3. TODO(Javi): list the required/optional dependency mods for this mod.
+3. Install the dependencies (read from the mod metadata: `fabric.mod.json` / `neoforge.mods.toml` / `mods.toml`):
+   - Fabric: required: Cobblemon (`cobblemon` >=1.7.0), Cobbreeding (`cobbreeding` >=2.2.0), Fabric API (`fabric-api` *)
+   - NeoForge: required: Cobblemon (`cobblemon` [1.7.0,)), Cobbreeding (`cobbreeding` [2.2.0,))
 
 ## Commands and permissions
 
