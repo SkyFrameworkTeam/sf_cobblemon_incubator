@@ -1,6 +1,6 @@
 # Design — Cobblemon Incubator
 
-This file only contains what is recorded in the code and in my project notes. Sections marked TODO are for me to write.
+This file only contains what is recorded in the code, in my project notes, and my own answers.
 
 ## Why this mod exists (the problem it solves on my server)
 
